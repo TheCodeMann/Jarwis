@@ -1,10 +1,12 @@
 import sounddevice as sd
-from openwakeword.model import Model
+from wake_word import WakeWordDetector
+from speech_to_text import SpeechToText
+from audio_recorder import AudioRecorder
 
-model = Model(
-    wakeword_models=["hey_jarvis"],
-    inference_framework="onnx"
-)
+
+detector = WakeWordDetector(threshold=0.8)
+whisper = SpeechToText()
+recorder = AudioRecorder()
 
 print("Waiting for Hey Jarvis...")
 
@@ -16,11 +18,22 @@ with sd.InputStream(
 ) as stream:
 
     while True:
+
         audio, _ = stream.read(1280)
 
-        predictions = model.predict(audio.flatten())
+        wake_word = detector.detect(audio)
 
-        for name, score in predictions.items():
-            if score >= 0.8:
-                print("Jarvis activated!")
-                model.reset()
+        if wake_word:
+
+            print("Jarvis activated!")
+            print("Listening to your command...")
+
+            command_audio = recorder.record(stream, duration=5)
+
+            text = whisper.transcribe(command_audio)
+
+            print(text)
+
+            detector.reset()
+
+            print("Waiting for Hey Jarvis...")
