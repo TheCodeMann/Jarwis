@@ -1,0 +1,5 @@
+
+.venv/
+models/jarvis_bert/
+__pycache__/
+*.pyc

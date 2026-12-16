@@ -2,11 +2,15 @@ import sounddevice as sd
 from wake_word import WakeWordDetector
 from speech_to_text import SpeechToText
 from audio_recorder import AudioRecorder
+from command_classifier import CommandClassifier
+from command_executor import CommandExecutor
 
 
 detector = WakeWordDetector(threshold=0.8)
 whisper = SpeechToText()
 recorder = AudioRecorder()
+command_clasifier=CommandClassifier()
+command_executor=CommandExecutor()
 
 print("Waiting for Hey Jarvis...")
 
@@ -35,5 +39,24 @@ with sd.InputStream(
             print(text)
 
             detector.reset()
+
+            commands=command_clasifier.predict(text)
+
+            for command in commands:
+                if command=='decrease_volume':
+                    command_executor.decrease_volume(10)
+
+                if command=='increase_volume':
+                    command_executor.increase_volume(10)
+                                    
+
+                if command=='increase_brightness':
+                    command_executor.increase_brightness(10)
+                
+                if command=='decrease_brightness':
+                    command_executor.decrease_brightness(10)                                
+                
+
+    
 
             print("Waiting for Hey Jarvis...")
